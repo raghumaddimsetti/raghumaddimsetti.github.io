@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chanakya • Daily coach</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:810px;background:#f4f4ed;color:#163f39;font:16px/1.5 system-ui;padding:18px}header,form,nav{display:flex;gap:8px;align-items:center}header{justify-content:space-between;letter-spacing:2px;font-size:13px;margin:6px 0 20px}section,details{background:white;padding:18px;border-radius:22px;margin:12px 0}#hero{color:white;background:radial-gradient(circle at 95% 10%,#53877b,#103e39 55%);padding:24px}h1{font:normal 34px Georgia;margin:8px 0 16px}button,input,select{font:inherit;border:1px solid #d8e4dd;border-radius:14px;padding:10px;background:white;color:inherit;min-width:0}button,summary{cursor:pointer;font-weight:600}button:hover{filter:brightness(.93)}button{background:#edf5ef;font-size:14px}#hero button{background:#dbf39d;color:#183e34;border:none}nav{flex-wrap:wrap;margin:12px 0}input{flex:1;width:100%}input[type=checkbox]{width:auto}#feed{max-height:40vh;overflow:auto}#feed p{padding:12px 16px;background:#f2f6ef;border-radius:18px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}#feed .me,form button:last-child{background:#154941;color:white;margin-left:auto}small{font-size:13px}label{display:block;margin-top:12px}#clock{margin-left:12px}summary{font-size:17px}#stats{font-weight:600}#notice{color:#874119}
+</style>
+<header><b>◉ CHANAKYA</b><span id="mode">GUIDED</span></header>
+<section id="hero"><small>DAILY COACH &nbsp; / &nbsp; <span id="date"></span></small><h1>Oka nimisham aagudam.</h1><button id="pause">Start 60s pause</button><span id="clock" role=status></span></section>
+<section><b>Ippudu em anipistondi?</b>
+<nav id="topics"></nav><div id="feed" role=log></div>
+<form id="chat"><input id="msg" aria-label="Message" placeholder="Ikkada cheppu…" maxlength=800 required autocomplete=off><button type=button id="mic" aria-label="Dictate">Mic</button><button>Send</button></form>
+<nav><button id="read">Read aloud</button><button id="clear">Clear chat</button><button id="ai">Enable device AI</button></nav><small id="notice" role=status></small></section>
+<details open><summary>Today’s plan</summary>
+<label>My goal<input id="goal" placeholder="e.g. Polity • 20 MCQs" maxlength=100></label>
+<label>Daily spending limit ₹<input type=number id="limit" min=0></label>
+<p id="stats"></p><form id="money"><input id="amt" aria-label="Expense" type=number min=".01" step=".01" required placeholder="Expense ₹"><button>Add expense</button></form>
+<nav><button id="study">+25 min studied</button><button id="undo">Undo last entry</button></nav>
+<form id="alarm"><input required type=time id="when" aria-label="Reminder time"><button>Set reminder</button></form><small id="rem"></small><p>Reminder works while this tab is active. Background alerts may be delayed.</p>
+<label><input type=checkbox id="save"> Remember goal, limit, reminder & daily totals on this browser</label><small>Unencrypted. Chat stays in this tab. Mic and voice may use browser cloud services.</small>
+<nav><button id="reset">Erase saved plan</button></nav></details>
+<script>
+const $=id=>document.getElementById(id), key='chanakya1', day=()=>new Date().toLocaleDateString('en-IN')
+let data={},historyLog=[],session,topic='',timer,last='',busy=false,version=0
+try{let raw=localStorage.getItem(key);if(raw){data=JSON.parse(raw);$('save').checked=true}}catch{}
+function render(){
+ if(data.day!==day()){Object.assign(data,{day:day(),spent:0,minutes:0,pauses:0});historyLog=[]}
+ $('date').textContent=data.day
+ $('stats').textContent='₹'+data.spent.toFixed(2)+' spent'+(data.limit?' • ₹'+(data.limit-data.spent).toFixed(2)+' left':'')+' · '+data.minutes+' min study · '+data.pauses+' pauses'
+ $('rem').textContent=data.when?'Daily at '+data.when+' • tap to cancel':''
+ try{if($('save').checked)localStorage.setItem(key,JSON.stringify(data));else localStorage.removeItem(key)}catch{$('notice').textContent='Storage unavailable. Check browser settings.'}
+}
+for(let k of ['goal','limit','when'])$(k).value=data[k]||''
+for(let k of ['goal','limit'])$(k).oninput=()=>{data[k]=$(k).value;render()}
+$('save').onchange=render
+$('reset').onclick=()=>{if(confirm('Erase plan and totals?')){data={};$('save').checked=false;for(let k of ['goal','limit','when'])$(k).value='';render()}}
+function add(k,n){render();historyLog.push([k,data[k]]);data[k]+=n;render()}
+$('money').onsubmit=e=>{e.preventDefault();add('spent',+$('amt').value);$('amt').value=''}
+$('study').onclick=()=>add('minutes',25)
+$('undo').onclick=()=>{render();let h=historyLog.pop();if(h){data[h[0]]=h[1];render()}}
+$('alarm').onsubmit=e=>{e.preventDefault();data.when=$('when').value;data.fired='';render()}
+$('rem').onclick=()=>{data.when='';render()}
+render()
+setInterval(()=>{if(day()!==data.day)render();if(data.when===new Date().toTimeString().slice(0,5)&&data.fired!==day()){data.fired=day();render();say('Time for a check-in. '+(data.goal||'Nee next step enti?'));$('rem').textContent='Reminder due now'}},1000)
+$('pause').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;$('clock').textContent='';$('pause').textContent='Start 60s pause';return}
+ let end=Date.now()+60000;$('pause').textContent='Stop'
+ function tick(){let s=Math.ceil((end-Date.now())/1000);$('clock').textContent=s+'s · '+(s%10>6?'Breathe in':'Breathe out');if(s<=0){$('pause').click();add('pauses',1);say('Pause complete. Ippudu intensity 0–10 lo entha?')}}
+ timer=setInterval(tick,250);tick()
+}
+function say(t,me=false){let p=document.createElement('p');p.textContent=t;if(me)p.className='me';else last=t;$('feed').append(p);$('feed').scrollTop=$('feed').scrollHeight}
+const paths={
+ Anger:[/anger|angry|kop|revenge|pratik|కోప/i,'Ippudu reply pampaku. Aa person nunchi dooram velli 60s pause start cheyyi. Kopam 0–10 lo entha?','20 minutes phone pakkana pettu. Nammakam unna friend tho maatlaadu.'],
+ Money:[/money|spend|buy|dabbu|kharch|కొన/i,'Adi avasarama, korika? Optional purchase aithe 24 hours wait cheddam. Budget lo entha migilindi?','Today’s plan lo limit, expenses check cheyyi. Essentials kosam dabbu mundu pakkana pettu.'],
+ Urges:[/lust|urge|sex|korika|kama|కోరిక/i,'Urge raavadam sahajam. Trigger nunchi dooram velli 10 minutes walk cheddam. Intensity 0–10 lo entha?','Phone pakkana petti vere pani enchuko. Vere vaalla consent, boundaries respect cheyyi.'],
+ Attachment:[/love|block|message|miss|attach|breakup/i,'Message cheyyalani unda? Vaallu block chesthe vere number leda friend dwara contact cheyyaku. Ippudu neeku em kavali?','Pampakunda oka note raayi. Tarvatha trusted friend tho maatlaadu.'],
+ Focus:[/study|focus|exam|chad|appsc/i,'Oka chinna task enchuko. 25 minutes notifications off cheyyi. Em complete cheddam?','Task ayyaka +25 min studied tap cheyyi. Tarvatha 5 minutes break teesuko.'],
+ Worry:[/worry|anxi|tension|think|bayam/i,'Nee mind lo tirige thought okati cheppu. Andulo nee control lo unnadi enti?','Oka fact, oka assumption separate ga raayi. Ippudu cheyagalige chinna step enchuko.']}
+function welcome(){say('Nenu nee daily coach. Topic select cheyyi leda type cheyyi. Guided mode lo fixed prompts vastayi.')}
+welcome()
+for(let k in paths){let b=document.createElement('button');b.textContent=k;b.onclick=()=>send(k);$('topics').append(b)}
+async function send(t){
+ if(!t.trim())return
+ say(t,true)
+ if(/kill|hurt someone|suicid|harm myself|champ|kodatha|kottali|chachipo|చంప|చావాలి/i.test(t)){version++;say('Ippude safe place ki vellu. Haaani kaliginche vastuvulaku, aa person ki dooranga undu. Immediate danger unte India lo 112 ki call cheyyi. Trusted person ni ippude piluvu. Ippudu evarikaina pramadam unda?');return}
+ let k=Object.hasOwn(paths,t)?t:Object.keys(paths).find(k=>paths[k][0].test(t))
+ if(k){topic=k;say(paths[k][1]+(k==='Focus'&&data.goal?' Goal: '+data.goal:''));return}
+ if(session&&!busy){busy=true;let v=version;try{let r=await session.prompt('Topic '+topic+'. User: '+t);if(v===version)say(r);return}catch{if(v!==version)return}finally{busy=false}}
+ if(topic&&/^(10|[0-9])$/.test(t.trim())&&+t>=8&&topic==='Anger')say('Distance maintain cheyyi. Ippudu evarikaina haani cheyalani plan unda? Immediate danger unte 112 ki call cheyyi.')
+ else say(topic?paths[topic][2]:'Topic select cheyyi. Free-form replies kosam compatible browser lo device AI enable cheyyi.')
+}
+$('chat').onsubmit=e=>{e.preventDefault();send($('msg').value);$('msg').value=''}
+$('clear').onclick=()=>{version++;session?.destroy();session=null;topic='';$('mode').textContent='GUIDED';window.speechSynthesis?.cancel();$('feed').replaceChildren();welcome()}
+$('ai').onclick=async()=>{try{if(!window.LanguageModel||await LanguageModel.availability()!=='available')throw Error();session=await LanguageModel.create({initialPrompts:[{role:'system',content:'Be a gentle, concise self-control coach. Use simple English. Offer one small step and one question. Respect consent and no-contact requests. Never encourage revenge. For immediate danger advise distance and local emergency help.'}]});$('mode').textContent='DEVICE AI';$('notice').textContent='Free chat enabled. AI can make mistakes.'}catch{$('notice').textContent='Device model unavailable. Guided mode works without it.'}}
+$('mic').onclick=()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R||!confirm('Browser may send audio for transcription. Continue?'))return $('notice').textContent='Mic inactive. Type instead.';let r=new R;r.lang='en-IN';r.onresult=e=>$('msg').value=e.results[0][0].transcript;r.onerror=()=>$('notice').textContent='Mic unavailable. Type instead.';r.start()}
+$('read').onclick=()=>{if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(last))}}
+</script></html>

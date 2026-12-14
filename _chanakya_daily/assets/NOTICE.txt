@@ -1,0 +1,7 @@
+Includes Tesseract4Android 4.8.0 (Adaptech, Apache-2.0), Tesseract OCR and tessdata_fast English/Telugu language data, Leptonica, libpng and JPEG libraries. See the accompanying license texts.
+
+SmolLM2-135M-Instruct, Hugging Face, Apache 2.0. Quantized ONNX weights and a compiled token table derived from tokenizer.json.
+https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct
+ONNX Runtime 1.21.0, Microsoft, MIT (mit.txt, notices.txt).
+TensorFlow Lite 2.16.1 and COCO SSD MobileNet v1, Google, Apache 2.0.
+https://storage.googleapis.com/download.tensorflow.org/models/tflite/coco_ssd_mobilenet_v1_1.0_quant_2018_06_29.zip

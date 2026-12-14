@@ -1,0 +1,1 @@
+Includes Tesseract4Android 4.8.0 (Adaptech, Apache-2.0), Tesseract OCR and tessdata_fast English/Telugu language data, Leptonica, libpng and JPEG libraries. See the accompanying license texts.

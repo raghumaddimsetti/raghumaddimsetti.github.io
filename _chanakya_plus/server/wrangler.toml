@@ -1,0 +1,5 @@
+name = "chanakya-private"
+main = "worker.mjs"
+compatibility_date = "2025-05-01"
+[observability]
+enabled = false

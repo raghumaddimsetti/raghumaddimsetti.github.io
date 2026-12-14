@@ -1,6 +1,45 @@
+const wakeButton=$('wake')
+let awaitingCommand=false,armed=false,waiting=false,expiry=0
+const wakePattern=/^(?:hi|hey|hello|హాయ్|హాయి|హే|హలో|హై)[\s,!.]*(?:cha+na+k(?:ya+|ia|iya)|చాణక్యా?|చానక్యా?)(?=$|[\s,.!?।])/iu
+function disarm(){
+ awaitingCommand=false;clearTimeout(expiry);armed=false;waiting=false
+ wakeButton.textContent='Enable “Hi Chanakya”';wakeButton.setAttribute('aria-pressed','false')
+}
+function standby(){
+ if(!armed||document.hidden)return stopVoice()
+ clearTimeout(watch);active=null;waiting=true;voiceTurn=false
+ voice.textContent='■ Stop';state.textContent='Wake mode · restarting mic…'
+ watch=setTimeout(listen,500)
+}
+wakeButton.onclick=()=>{
+ if(armed)return stopVoice()
+ stopVoice()
+ if(!confirm('For up to 10 minutes while Coach is visible, the microphone will listen for Hi Chanakya. Your browser may send all nearby speech, including before the phrase, to its speech provider. Replies play aloud. Tap Stop or leave Coach to end. Enable?'))return
+ allowed=true;armed=waiting=true;loop=$('loop').checked
+ wakeButton.textContent='■ Stop wake mode';wakeButton.setAttribute('aria-pressed','true')
+ expiry=setTimeout(()=>{stopVoice();state.textContent='Wake session ended · mic off'},600000)
+ listen()
+}
+function processSpeech(text){
+ if(/^(stop listening|stop talking|stop|ఆపు|వినడం ఆపు)[.!?]*$/i.test(text)){stopVoice();return}
+ if(armed&&waiting){
+  const match=text.match(wakePattern)
+  if(!match)return standby()
+  waiting=false
+  text=text.slice(match[0].length).replace(/^[\s,.!?।]+/,'')
+  if(!text){
+   awaitingCommand=true;voiceTurn=true
+   say(lang.value==='te-IN'?'చెప్పు, వింటున్నాను. ఎలా సహాయం చేయాలి?':'Hi! I am listening. How can I help?')
+   return
+  }
+ }
+ if(!text)return armed?standby():stopVoice()
+ voiceTurn=true;state.textContent='Thinking · mic off';voice.className='primary';send(text)
+}
 const voice=$('voice'),state=$('status'),lang=$('lang')
 let active=null,utter=null,follow=null,voiceTurn=false,allowed=false,loop=false,watch=0
 function stopVoice(){
+ disarm()
  clearTimeout(watch);loop=false;voiceTurn=false
  const r=active;active=null;r?.abort();utter=null;window.speechSynthesis?.cancel()
  state.textContent='Mic off';voice.textContent='● Talk';voice.className='primary'
@@ -13,7 +52,7 @@ function speak(text){
  const chosen=speechSynthesis.getVoices().find(v=>v.voiceURI===$('speaker').value&&v.lang.slice(0,2)===u.lang.slice(0,2))||speechSynthesis.getVoices().find(v=>v.lang===u.lang)
  if(chosen)u.voice=chosen
  state.textContent='Speaking · mic off';voice.textContent='■ Stop'
- u.onend=()=>{if(utter!==u)return;utter=null;if(loop&&!document.hidden){state.textContent='Next turn…';watch=setTimeout(listen,450)}else stopVoice()}
+ u.onend=()=>{if(utter!==u)return;utter=null;if((loop||(armed&&!waiting&&(awaitingCommand||follow)))&&!document.hidden){state.textContent='Next turn…';awaitingCommand=false;watch=setTimeout(listen,450)}else if(armed)standby();else stopVoice()}
  u.onerror=()=>{if(utter===u){stopVoice();state.textContent='Voice unavailable. Check phone speech settings.'}}
  speechSynthesis.speak(u)
 }
@@ -25,19 +64,19 @@ function listen(){
  allowed=true
  const r=active=new R()
  r.lang=lang.value;r.continuous=false;r.interimResults=false
- state.textContent='Listening…';voice.textContent='■ Stop';voice.className='live'
+ state.textContent=waiting?'Mic on · say “Hi Chanakya”':'Listening…';voice.textContent='■ Stop';voice.className='live'
  const fail=()=>{if(r===active){stopVoice();state.textContent='Mic stopped. Check permission and connection or type below.'}}
- r.onerror=fail;r.onend=()=>{if(active===r)stopVoice()}
+ r.onerror=e=>{if(armed&&r===active&&e.error==='no-speech')standby();else fail()}
+ r.onend=()=>{if(active===r){if(armed)standby();else stopVoice()}}
  r.onresult=e=>{
   if(active!==r)return
   active=null;clearTimeout(watch);r.stop()
   const text=e.results[0][0].transcript.trim()
-  if(!text||/^(stop listening|stop talking|stop|ఆపు|వినడం ఆపు)[.!?]*$/i.test(text)){stopVoice();return}
-  voiceTurn=true;state.textContent='Thinking · mic off';voice.className='primary';send(text)
+  processSpeech(text)
  }
- try{r.start();watch=setTimeout(fail,18000)}catch{fail()}
+ try{r.start();watch=setTimeout(()=>{if(active!==r)return;if(!armed)return fail();standby();r.abort()},18000)}catch{fail()}
 }
-voice.onclick=()=>{if(active||utter||loop||voiceTurn)return stopVoice();loop=$('loop').checked;listen()}
+voice.onclick=()=>{if(armed||active||utter||loop||voiceTurn)return stopVoice();loop=$('loop').checked;listen()}
 $('loop').onchange=()=>{if(!$('loop').checked)loop=false}
 $('talk').onclick=()=>{go('Coach');voice.click()}
 $('mic').onclick=()=>{scrollTo(0,0);voice.click()}
@@ -107,4 +146,4 @@ function command(raw){
  if(/buy|కొనాలి|spend|ఖర్చు/.test(t)){topic='Money';return answer('ఇది ఇప్పుడే అవసరమా? అవసరం లేకపోతే రేపు నిర్ణయించుకో. ఈ రోజు ఖర్చు '+data.spent.toFixed(2)+' రూపాయలు.','Is this essential today? If optional, wait a day. You have spent '+data.spent.toFixed(2)+' rupees today.')}
  return false
 }
-window.stopMic=stopVoice;window.onReply=replyVoice
+window.addEventListener('pagehide',stopVoice);window.stopMic=stopVoice;window.onReply=replyVoice

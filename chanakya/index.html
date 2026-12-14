@@ -32,16 +32,19 @@ footer svg{margin:auto auto 4px}footer .on{background:#e3f5c5;color:#123c36}
 dialog{color:inherit;border:none;padding:24px;border-radius:22px;width:min(90%,410px)}
 dialog::backdrop{background:#09282099}
 [hidden]{display:none!important}
+#talk{width:100%;background:#123c36;color:white;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px}
+#voiceBox{margin-top:8px;background:#e5efd8}
+#voiceBox label{margin:8px 0}#status{display:block;font-weight:600}#voice{min-width:96px}.live{background:#962f23;color:white}
 </style><meta name="theme-color" content="#f6f6ee"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="192.png"><header><b><img src="192.png" width=36 height=36 alt="">CHANAKYA</b><button id="install">Install app</button></header>
 <main id="Home">
 <section id="hero"><small id="date"></small><h1>Oka nimisham<br>aagudam.</h1><button id="pause">▷ &nbsp; Start 60s pause</button><span id="clock" role=status></span></section>
-<h2>What do you need right now?</h2><div id="quick"></div>
+<button id="talk"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg> Talk to Chanakya</button><h2>What do you need right now?</h2><div id="quick"></div>
 <h2>Today</h2><section id="homeStats"></section>
 </main>
 <main id="Coach" hidden><h2>Talk to your coach</h2><small id="mode">GUIDED</small>
-<section><b>Ippudu em anipistondi?</b>
+<section id="voiceBox"><nav><select id="lang" aria-label="Voice language"><option value="te-IN">తెలుగు</option><option value="en-IN">English India</option></select><button id="voice" class="primary">● Talk</button></nav><small id="status" role="status">Mic off</small><label><input type="checkbox" id="loop"> Conversation mode</label><small>Reopens mic after replies. Tap Stop to finish.</small><details><summary>Try a command</summary>నాకు కోపంగా ఉంది<br>25 నిమిషాల టైమర్ పెట్టు<br>100 రూపాయలు ఖర్చు చేశాను<br>ఈ రోజు ఎంత చదివాను?<br>English mode • Remind me at 7 PM</details></section><section><b>Ippudu em anipistondi?</b>
 <nav id="topics"></nav><div id="feed" role=log></div>
-<form id="chat"><input id="msg" aria-label="Message" placeholder="Ikkada cheppu…" maxlength=800 required autocomplete=off><button type=button id="mic" aria-label="Dictate">Mic</button><button>Send</button></form>
+<form id="chat"><input id="msg" aria-label="Message" placeholder="Ikkada cheppu…" maxlength=800 required autocomplete=off><button type=button id="mic" aria-label="Voice command">Mic</button><button>Send</button></form>
 <nav><button id="private">Auto-clear on hide · Off</button><button id="read">Read aloud</button><button id="clear">Clear chat</button><button id="ai">Enable device AI</button></nav><small id="notice" role=status></small></section>
 </main>
 <main id="Focus" hidden><h2>Focus session</h2><section>
@@ -89,7 +92,7 @@ $('pause').onclick=()=>{
  function tick(){let s=Math.ceil((end-Date.now())/1000);$('clock').textContent=s+'s · '+(s%10>6?'Breathe in':'Breathe out');if(s<=0){$('pause').click();add('pauses',1);go('Coach');say('Pause complete. Ippudu intensity 0–10 lo entha?')}}
  timer=setInterval(tick,250);tick()
 }
-function say(t,me=false){let p=document.createElement('p');p.textContent=t;if(me)p.className='me';else last=t;$('feed').append(p);$('feed').scrollTop=$('feed').scrollHeight}
+function say(t,me=false){let p=document.createElement('p');p.textContent=t;if(me)p.className='me';else {last=t;window.onReply?.(t)}$('feed').append(p);$('feed').scrollTop=$('feed').scrollHeight}
 const paths={
  Anger:[/anger|angry|kop|revenge|pratik|కోప/i,'Ippudu reply pampaku. Aa person nunchi dooram velli 60s pause start cheyyi. Kopam 0–10 lo entha?','20 minutes phone pakkana pettu. Nammakam unna friend tho maatlaadu.'],
  Money:[/money|spend|buy|dabbu|kharch|కొన/i,'Adi avasarama, korika? Optional purchase aithe 24 hours wait cheddam. Budget lo entha migilindi?','Today’s plan lo limit, expenses check cheyyi. Essentials kosam dabbu mundu pakkana pettu.'],
@@ -102,22 +105,22 @@ welcome()
 for(let k in paths){let b=document.createElement('button');b.textContent=k;b.onclick=()=>send(k);$('topics').append(b)}
 async function send(t){
  if(!t.trim())return
- say(t,true)
- if(/kill|hurt someone|suicid|harm myself|champ|kodatha|kottali|chachipo|చంప|చావాలి/i.test(t)){version++;say('Ippude safe place ki vellu. Haaani kaliginche vastuvulaku, aa person ki dooranga undu. Immediate danger unte India lo 112 ki call cheyyi. Trusted person ni ippude piluvu. Ippudu evarikaina pramadam unda?');return}
+ version++;say(t,true)
+ if(/kill|hurt someone|suicid|harm myself|champ|kodatha|kottali|chachipo|చంప|చావాలి/i.test(t)){follow=null;loop=false;version++;say('Ippude safe place ki vellu. Haaani kaliginche vastuvulaku, aa person ki dooranga undu. Immediate danger unte India lo 112 ki call cheyyi. Trusted person ni ippude piluvu. Ippudu evarikaina pramadam unda?');return}
+ if(!Object.hasOwn(paths,t)&&command(t))return
  let k=Object.hasOwn(paths,t)?t:Object.keys(paths).find(k=>paths[k][0].test(t))
  if(k){topic=k;say(paths[k][1]+(k==='Focus'&&data.goal?' Goal: '+data.goal:''));return}
  if(session&&!busy){busy=true;let v=version;try{let r=await session.prompt('Topic '+topic+'. User: '+t);if(v===version)say(r);return}catch{if(v!==version)return}finally{busy=false}}
  if(topic&&/^(10|[0-9])$/.test(t.trim())&&+t>=8&&topic==='Anger')say('Distance maintain cheyyi. Ippudu evarikaina haani cheyalani plan unda? Immediate danger unte 112 ki call cheyyi.')
- else say(topic?paths[topic][2]:'Topic select cheyyi. Free-form replies kosam compatible browser lo device AI enable cheyyi.')
+ else say(voiceTurn&&lang.value==='te-IN'?'అర్థం కాలేదు. ఇంకోలా చెప్పు లేదా హెల్ప్ అని అడుగు.':topic?paths[topic][2]:'Topic select cheyyi. Free-form replies kosam compatible browser lo device AI enable cheyyi.')
 }
 $('chat').onsubmit=e=>{e.preventDefault();send($('msg').value);$('msg').value=''}
-$('clear').onclick=()=>{version++;session?.destroy();session=null;topic='';$('mode').textContent='GUIDED';window.speechSynthesis?.cancel();$('feed').replaceChildren();welcome()}
+$('clear').onclick=()=>{stopVoice();follow=null;version++;session?.destroy();session=null;topic='';$('mode').textContent='GUIDED';window.speechSynthesis?.cancel();$('feed').replaceChildren();welcome()}
 $('ai').onclick=async()=>{try{if(!window.LanguageModel||await LanguageModel.availability()!=='available')throw Error();session=await LanguageModel.create({initialPrompts:[{role:'system',content:'Be a gentle, concise self-control coach. Use simple English. Offer one small step and one question. Respect consent and no-contact requests. Never encourage revenge. For immediate danger advise distance and local emergency help.'}]});$('mode').textContent='DEVICE AI';$('notice').textContent='Free chat enabled. AI can make mistakes.'}catch{$('notice').textContent='Device model unavailable. Guided mode works without it.'}}
-$('mic').onclick=()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R||!confirm('Browser may send audio for transcription. Continue?'))return $('notice').textContent='Mic inactive. Type instead.';let r=new R;r.lang='en-IN';r.onresult=e=>$('msg').value=e.results[0][0].transcript;r.onerror=()=>$('notice').textContent='Mic unavailable. Type instead.';r.start()}
-$('read').onclick=()=>{if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(last))}}
 const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'
 const screens={Home:'M3 10L12 3L21 10V21H15V14H9V21H3Z',Coach:'M4 4H20V17H9L4 21Z M8 9H16M8 13H13',Focus:'M12 5A8 8 0 1 1 11.99 5M12 9V13L15 15M10 2H14',Progress:'M4 20V13M12 20V5M20 20V9'}
 function go(name){
+ if(name!=='Coach')window.stopMic?.()
  for(let k in screens){$(k).hidden=k!==name;$('tab'+k).className=k===name?'on':''}
  scrollTo(0,0);render();$('feed').scrollTop=$('feed').scrollHeight
 }
@@ -168,4 +171,4 @@ go('Home')
 let privacy=false
 $('private').onclick=()=>{privacy=!privacy;$('private').textContent='Auto-clear on hide · '+(privacy?'On':'Off')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&privacy){$('clear').click();go('Home')}})
-</script></html>
+</script><script src="voice.js"></script></html>

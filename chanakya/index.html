@@ -35,15 +35,26 @@ dialog::backdrop{background:#09282099}
 #talk{width:100%;background:#123c36;color:white;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px}
 #voiceBox{margin-top:8px;background:#e5efd8}
 #voiceBox label{margin:8px 0}#status{display:block;font-weight:600}#voice{min-width:96px}.live{background:#962f23;color:white}
+textarea,select{font:inherit;width:100%;padding:10px;border:1px solid #cadbcf;border-radius:12px;box-sizing:border-box;color:inherit;background:white}
+#lang{width:auto}#speaker{font-size:14px}
+#outcome{white-space:pre-line;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:8px;font-size:14px}
+.row input[type=time]{max-width:120px;margin-left:auto}
+.daily{background:linear-gradient(140deg,#fff,#e8f3df)}
+progress{width:100%;accent-color:#256659;margin-top:14px}
+#moods button{background:white}#moods [aria-pressed=true]{background:#17483e;color:white}
+#shortcuts{display:flex;gap:8px;margin-top:10px}#shortcuts button{flex:1;background:#deebd1}
+footer button{font-size:11px}
+#persona{margin:6px 0;font-weight:bold}
 </style><meta name="theme-color" content="#f6f6ee"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="192.png"><header><b><img src="192.png" width=36 height=36 alt="">CHANAKYA</b><button id="install">Install app</button></header>
 <main id="Home">
 <section id="hero"><small id="date"></small><h1>Oka nimisham<br>aagudam.</h1><button id="pause">▷ &nbsp; Start 60s pause</button><span id="clock" role=status></span></section>
-<button id="talk"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg> Talk to Chanakya</button><h2>What do you need right now?</h2><div id="quick"></div>
+<button id="talk"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg> Talk to Chanakya</button><div id="shortcuts"><button id="dayLink">Daily check-in</button><button id="decideLink">Help me decide</button></div><h2>What do you need right now?</h2><div id="quick"></div>
 <h2>Today</h2><section id="homeStats"></section>
 </main>
 <main id="Coach" hidden><h2>Talk to your coach</h2><small id="mode">GUIDED</small>
-<section id="voiceBox"><nav><select id="lang" aria-label="Voice language"><option value="te-IN">తెలుగు</option><option value="en-IN">English India</option></select><button id="voice" class="primary">● Talk</button></nav><small id="status" role="status">Mic off</small><label><input type="checkbox" id="loop"> Conversation mode</label><small>Reopens mic after replies. Tap Stop to finish.</small><details><summary>Try a command</summary>నాకు కోపంగా ఉంది<br>25 నిమిషాల టైమర్ పెట్టు<br>100 రూపాయలు ఖర్చు చేశాను<br>ఈ రోజు ఎంత చదివాను?<br>English mode • Remind me at 7 PM</details></section><section><b id="support">Choose what helps</b><nav><button id="listenOnly">Just listen</button><button id="step">Next step</button><button id="newTopic">New topic</button></nav>
-<details><summary>Remember for next time</summary><small>Only this note is saved here, unencrypted on this browser. Avoid sensitive details. Clear chat keeps this note.</small><input id="note" maxlength="140" aria-label="Personal reminder" placeholder="e.g. Ask me how study went"><nav><button id="keep">Save note</button><button id="continueNote">Talk about it</button><button id="forget">Forget & clear chat</button></nav><small id="saved" role="status"></small></details>
+<section id="voiceBox"><label>Conversation style<select id="persona"><option>Friend</option><option>Mentor</option><option value="Discipline">Discipline coach</option><option>Listener</option></select></label><small id="personaHint"></small><nav><select id="lang" aria-label="Voice language"><option value="te-IN">తెలుగు</option><option value="en-IN">English India</option></select><button id="voice" class="primary">● Talk</button></nav><select id="speaker" aria-label="Voice"></select><small id="status" role="status">Mic off</small><label><input type="checkbox" id="loop"> Conversation mode</label><small>Reopens mic after replies. Tap Stop to finish.</small><details><summary>Try a command</summary>నాకు కోపంగా ఉంది<br>25 నిమిషాల టైమర్ పెట్టు<br>100 రూపాయలు ఖర్చు చేశాను<br>ఈ రోజు ఎంత చదివాను?<br>English mode • Remind me at 7 PM</details></section><section><b id="support">Choose what helps</b><nav><button id="listenOnly">Just listen</button><button id="step">Next step</button><button id="newTopic">New topic</button></nav>
+<details><summary>Remember for next time</summary><small>Quick note is unencrypted. Use Life → Private memory for encrypted notes. Clear chat keeps this note.</small><input id="note" maxlength="140" aria-label="Personal reminder" placeholder="e.g. Ask me how study went"><nav><button id="keep">Save note</button><button id="continueNote">Talk about it</button><button id="forget">Forget & clear chat</button></nav><small id="saved" role="status"></small></details>
 <b>Ippudu em anipistondi?</b>
 <nav id="topics"></nav><div id="feed" role=log></div>
 <form id="chat"><input id="msg" aria-label="Message" placeholder="Ikkada cheppu…" maxlength=800 required autocomplete=off><button type=button id="mic" aria-label="Voice command">Mic</button><button>Send</button></form>
@@ -55,7 +66,7 @@ dialog::backdrop{background:#09282099}
 <p id="result" role=status></p><small>Finished sessions count automatically while the app is open. Closing the app ends an unfinished session.</small></section>
 <section id="plan"></section></main>
 <main id="Progress" hidden><h2>Last 7 days</h2><section><b>Focus minutes</b><p id="summary"></p><div id="bars"></div><p id="totals"></p><small>History stays in this session unless you enable saving below.</small></section>
-<details open><summary>Today’s plan</summary>
+<section><b>Check-ins · 7 days</b><p id="trend7"></p><b>Last 30 days</b><p id="trend30"></p><p id="moodReport"></p><button id="eraseDays">Erase check-ins</button></section><details open><summary>Today’s plan</summary>
 <label>My goal<input id="goal" placeholder="e.g. Polity • 20 MCQs" maxlength=100></label>
 <label>Daily spending limit ₹<input type=number id="limit" min=0></label>
 <p id="stats"></p><form id="money"><input id="amt" aria-label="Expense" type=number min=".01" step=".01" required placeholder="Expense ₹"><button>Add expense</button></form>
@@ -63,7 +74,32 @@ dialog::backdrop{background:#09282099}
 <form id="alarm"><input required type=time id="when" aria-label="Reminder time"><button>Set reminder</button></form><small id="rem"></small><p></p>
 <label><input type=checkbox id="save"> Remember goal, limit, reminder & daily totals on this browser</label><small>Unencrypted. Chat stays in this tab. Mic and voice may use browser cloud services.</small>
 <nav><button id="reset">Erase saved plan</button></nav></details>
-</main><footer id="tabs"></footer>
+</main><main id="Life" hidden>
+<h1>My day</h1>
+<section class="daily"><small>DAILY CHECK-IN</small><h2>How are you feeling?</h2>
+<nav id="moods"></nav><p id="tip" role="status"></p>
+<label>Last night’s sleep · hours<input id="sleepHours" type="number" min="0" max="24" step=".5" placeholder="7.5"></label>
+<div id="habits"></div><progress id="pace" max="3" value="0"></progress><small id="paceLabel"></small>
+<p><button class="primary" id="logDay">Log check-in</button> <button id="chatMood">Talk it through</button></p><small id="logged" role="status"></small>
+<p><label><input id="retain" type="checkbox"> Keep 30 days on this device</label><small>Optional. Mood, sleep and habit logs are unencrypted. Turning this off removes saved logs.</small></p></section>
+<details id="choicePanel"><summary>Help me decide</summary>
+<label>What are you considering?<input id="idea" maxlength="120" placeholder="Buying a course"></label>
+<label>Decision type<select id="kind"><option>Spending</option><option>Message</option><option>Career</option><option>Other</option></select></label>
+<label>Cost in rupees<input id="price" type="number" min="0" step=".01" placeholder="0"></label>
+<label>What might change in a month?<input id="future" maxlength="140"></label>
+<label><input type="checkbox" id="hot"> I feel emotional or rushed</label>
+<label><input type="checkbox" id="boundary"> They asked for space or blocked me</label>
+<nav><button class="primary" id="review">Review options</button><button id="discard">Clear</button></nav><p id="outcome" role="status"></p><small>Draft stays on this screen until cleared or reloaded.</small></details>
+<details><summary>Daily schedule</summary><p>Change the times, then import the file into your calendar for daily reminders. Only selected times and generic titles are exported. Calendar sync may share them with your provider.</p><div id="slots"></div><nav><button id="calendar" class="primary">Download calendar</button></nav><small id="calState"></small></details>
+<details id="vault"><summary>Private memory</summary>
+<p>Encrypted note on this browser. Use a unique passphrase. Losing it or clearing site data loses access. Only this note is encrypted.</p>
+<label>Passphrase<input type="password" id="phrase" autocomplete="off" placeholder="12+ characters"></label>
+<nav><button id="unlock">Unlock</button><button id="lock">Lock</button></nav>
+<div id="inside" hidden><textarea id="secret" aria-label="Private memory" rows="6" maxlength="4000" placeholder="My goals, what helps me calm down, lessons to remember…"></textarea><nav><button class="primary" id="encrypt">Save & lock</button><button id="removeSecret">Delete</button></nav>
+<small>Locks when you leave the app or switch tabs. Save before leaving.</small></div>
+<p id="vaultState" role="status"></p></details>
+</main>
+<footer id="tabs"></footer>
 <dialog id="help"><b>Install Chanakya</b><p>Android Chrome lo ⋮ menu open chesi “Add to Home screen” → “Install” select cheyyi. Option lekapothe shortcut add cheyyachu.</p><p id="offline">Offline setup pending</p><form method="dialog"><button>Close</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id), key='chanakya1', day=()=>new Date().toLocaleDateString('en-IN')
@@ -109,20 +145,23 @@ async function send(t){
  if(!t.trim())return
  version++;say(t,true)
  if(/hurt myself|నన్ను నేను గాయ|చచ్చిపో|చనిపోవా|ఆత్మహత్య|kill|hurt someone|suicid|harm myself|champ|kodatha|kottali|chachipo|చంప|చావాలి/i.test(t)){resetTalk();loop=false;version++;say(/[ఀ-౿]/.test(t)?'ఇప్పుడు ఎవరైనా ప్రమాదంలో ఉన్నారా? వెంటనే దూరంగా సురక్షితమైన చోటుకు వెళ్ళు. ప్రమాదం ఉంటే 112 కి కాల్ చెయ్యి. నమ్మకమైన వ్యక్తిని నీ దగ్గరకు పిలువు.':'Ippude safe place ki vellu. Haaani kaliginche vastuvulaku, aa person ki dooranga undu. Immediate danger unte India lo 112 ki call cheyyi. Trusted person ni ippude piluvu. Ippudu evarikaina pramadam unda?');return}
+ if(/^(help me decide|decision help|డెసిషన్)$/i.test(t.trim())){loop=false;$('decideLink').click();return}
+ if(/^(daily check in|daily check-in|check in|చెక్ ఇన్)$/i.test(t.trim())){loop=false;go('Life');return}
  if(Object.hasOwn(paths,t))resetTalk()
  else if(support(t)||command(t))return
  let k=Object.hasOwn(paths,t)?t:Object.keys(paths).find(k=>paths[k][0].test(t))
  if(k){topic=k;say(paths[k][1]+(k==='Focus'&&data.goal?' Goal: '+data.goal:''));return}
- if(session&&!busy){busy=true;let v=version;try{let r=await session.prompt('Context '+(feeling||topic)+'. '+(style==='listen'?'Listen warmly without advice. Ask one gentle question.':'')+' Recent conversation: '+Array.from($('feed').children).slice(-5).map(p=>(p.className==='me'?'User: ':'Coach: ')+p.textContent).join('\n'));if(v===version)say(r);return}catch{if(v!==version)return}finally{busy=false}}
+ if(session&&!busy){busy=true;let v=version;try{let r=await session.prompt('Use this conversational style: '+modes[person()][0]+'. Context '+(feeling||topic)+'. '+(style==='listen'?'Listen warmly without advice. Ask one gentle question.':'')+' Recent conversation: '+Array.from($('feed').children).slice(-5).map(p=>(p.className==='me'?'User: ':'Coach: ')+p.textContent).join('\n'));if(v===version)say(r);return}catch{if(v!==version)return}finally{busy=false}}
  if(topic&&/^(10|[0-9])$/.test(t.trim())&&+t>=8&&topic==='Anger')say('Distance maintain cheyyi. Ippudu evarikaina haani cheyalani plan unda? Immediate danger unte 112 ki call cheyyi.')
- else say(voiceTurn&&lang.value==='te-IN'?'అర్థం కాలేదు. ఇంకోలా చెప్పు లేదా హెల్ప్ అని అడుగు.':topic?paths[topic][2]:'Topic select cheyyi. Free-form replies kosam compatible browser lo device AI enable cheyyi.')
+ else say(voiceTurn&&lang.value==='te-IN'?'అర్థం కాలేదు. ఇంకోలా చెప్పు లేదా హెల్ప్ అని అడుగు.':topic?paths[topic][2]:localConversation(t))
 }
 $('chat').onsubmit=e=>{e.preventDefault();send($('msg').value);$('msg').value=''}
 $('clear').onclick=()=>{stopVoice();resetTalk();version++;session?.destroy();session=null;topic='';$('mode').textContent='GUIDED';window.speechSynthesis?.cancel();$('feed').replaceChildren();welcome()}
 $('ai').onclick=async()=>{try{if(!window.LanguageModel||await LanguageModel.availability()!=='available')throw Error();session=await LanguageModel.create({initialPrompts:[{role:'system',content:'Be a gentle, concise self-control coach. Use simple English. Offer one small step and one question. Respect consent and no-contact requests. Never encourage revenge. For immediate danger advise distance and local emergency help.'}]});$('mode').textContent='DEVICE AI';$('notice').textContent='Free chat enabled. AI can make mistakes.'}catch{$('notice').textContent='Device model unavailable. Guided mode works without it.'}}
 const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'
-const screens={Home:'M3 10L12 3L21 10V21H15V14H9V21H3Z',Coach:'M4 4H20V17H9L4 21Z M8 9H16M8 13H13',Focus:'M12 5A8 8 0 1 1 11.99 5M12 9V13L15 15M10 2H14',Progress:'M4 20V13M12 20V5M20 20V9'}
+const screens={Home:'M3 10L12 3L21 10V21H15V14H9V21H3Z',Coach:'M4 4H20V17H9L4 21Z M8 9H16M8 13H13',Focus:'M12 5A8 8 0 1 1 11.99 5M12 9V13L15 15M10 2H14',Progress:'M4 20V13M12 20V5M20 20V9',Life:'M12 21S2 15 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8Q22 15 12 21Z'}
 function go(name){
+ if(name!=='Life')window.lockVault?.()
  if(name!=='Coach')window.stopMic?.()
  for(let k in screens){$(k).hidden=k!==name;$('tab'+k).className=k===name?'on':''}
  scrollTo(0,0);render();$('feed').scrollTop=$('feed').scrollHeight
@@ -174,4 +213,4 @@ go('Home')
 let privacy=false
 $('private').onclick=()=>{privacy=!privacy;$('private').textContent='Auto-clear on hide · '+(privacy?'On':'Off')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&privacy){$('clear').click();go('Home')}})
-</script><script src="voice.js"></script><script src="companion.js"></script></html>
+</script><script src="voice.js"></script><script src="companion.js"></script><script src="life.js"></script></html>

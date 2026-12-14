@@ -36,6 +36,8 @@ function support(t){
  const a=issues.find(i=>i[0]===(feeling||topic.toLowerCase()))||issues.at(-1)
  const phrase=i=>a[i+(te?0:1)]
  if(choice)chooseSupport(choice)
+ if(!style&&person()==='Mentor'&&feeling!=='anger')return respond(phrase(2)+' '+line('నీకు ఏ ఫలితం కావాలి?','Neeku ye result kavali?'))
+ if(!style&&person()==='Discipline'&&feeling==='study')return respond(phrase(6))
  if(!style){
   chooseSupport('listen')
   return respond(phrase(2)+' '+line('ముందు వింటాను. ఏం జరిగింది? సలహా కావాలంటే చెప్పు.','Mundu vintanu. Em jarigindi? Advice kavali ante cheppu.'))
@@ -46,7 +48,7 @@ function support(t){
  if(/better|calm now|taggindi|తగ్గింది|బాగుంది/i.test(t)){resetTalk();return respond(line('కొంచెం తేలికగా అనిపిస్తోందా? ఏది సహాయపడింది?','Konchem thelikaga anipistonda? Edi help chesindi?'))}
  const prior=previous;previous=t.slice(0,80)
  turn++
- if(turn===1)return respond(phrase(4))
+ if(turn===1)return respond(person()==='Listener'?line('ఇంకా ఏం చెప్పాలనిపిస్తోంది?','Inka em cheppalanipistondi?'):phrase(4))
  if(turn===2&&prior&&!voiceTurn)return respond('“'+prior+'” '+line('అని చెప్పావు. దాని గురించి ఇంకా ఏమైనా చెప్పాలనుకుంటున్నావా?','ani cheppavu. Daani gurinchi inka emaina cheppalanukuntunnava?'))
  return respond(turn%2?line('వింటున్నాను. తరువాత ఏమైంది?','Vintunnanu. Tarvata emayindi?'):line('కొంచెం ఆగుదామా, ఇంకా చెప్పాలనుకుంటున్నావా?','Konchem aagudama, inka cheppalanukuntunnava?'))
 }

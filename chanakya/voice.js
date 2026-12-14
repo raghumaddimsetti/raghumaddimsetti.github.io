@@ -10,7 +10,7 @@ function speak(text){
  speechSynthesis.cancel()
  const u=utter=new SpeechSynthesisUtterance(text)
  u.lang=/[ఀ-౿]/.test(text)?'te-IN':'en-IN'
- const chosen=speechSynthesis.getVoices().find(v=>v.lang===u.lang)
+ const chosen=speechSynthesis.getVoices().find(v=>v.voiceURI===$('speaker').value&&v.lang.slice(0,2)===u.lang.slice(0,2))||speechSynthesis.getVoices().find(v=>v.lang===u.lang)
  if(chosen)u.voice=chosen
  state.textContent='Speaking · mic off';voice.textContent='■ Stop'
  u.onend=()=>{if(utter!==u)return;utter=null;if(loop&&!document.hidden){state.textContent='Next turn…';watch=setTimeout(listen,450)}else stopVoice()}

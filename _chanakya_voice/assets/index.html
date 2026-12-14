@@ -1,0 +1,215 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chanakya • Daily coach</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:810px;background:#f4f4ed;color:#163f39;font:16px/1.5 system-ui;padding:18px}header,form,nav{display:flex;gap:8px;align-items:center}header{justify-content:space-between;letter-spacing:2px;font-size:13px;margin:6px 0 20px}section,details{background:white;padding:18px;border-radius:22px;margin:12px 0}#hero{color:white;background:radial-gradient(circle at 95% 10%,#53877b,#103e39 55%);padding:24px}h1{font:normal 34px Georgia;margin:8px 0 16px}button,input,select{font:inherit;border:1px solid #d8e4dd;border-radius:14px;padding:10px;background:white;color:inherit;min-width:0}button,summary{cursor:pointer;font-weight:600}button:hover{filter:brightness(.93)}button{background:#edf5ef;font-size:14px}#hero button{background:#dbf39d;color:#183e34;border:none}nav{flex-wrap:wrap;margin:12px 0}input{flex:1;width:100%}input[type=checkbox]{width:auto}#feed{max-height:40vh;overflow:auto}#feed p{padding:12px 16px;background:#f2f6ef;border-radius:18px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}#feed .me,form button:last-child{background:#154941;color:white;margin-left:auto}small{font-size:13px}label{display:block;margin-top:12px}#clock{margin-left:12px}summary{font-size:17px}#stats{font-weight:600}#notice{color:#874119}
+body{max-width:600px;background:#f6f6ee;padding:14px 16px 115px;color:#143931}
+header{letter-spacing:1.8px}header img{border-radius:12px;vertical-align:middle;margin-right:8px}header button{border-radius:30px;background:#fff}
+section,details{box-shadow:0 3px 18px #133d3308;padding:18px;border:1px solid #153f3209}
+h1{font:normal clamp(25px,8.4vw,36px)/1.08 Georgia;letter-spacing:-1px;margin:12px 0}
+h2{font-size:18px;margin:18px 0 10px}
+#hero{position:relative;overflow:hidden;padding:23px;background:linear-gradient(125deg,#113c35,#226759);isolation:isolate}
+#hero:before,#hero:after{content:'';position:absolute;z-index:-1;border-radius:50%}
+#hero:before{height:auto;aspect-ratio:1;width:26%;right:6%;top:27%;background:linear-gradient(#ffde99,#ef9974);box-shadow:0 0 0 16px #ffefad12,0 0 0 34px #ffefad12,0 0 0 53px #ffefad12}
+#hero:after{width:86%;height:60%;right:-28%;bottom:-24%;background:#123e37;transform:rotate(-20deg);box-shadow:0 -17px #448977,0 -35px #82ae8a}
+#hero small,#clock{color:#deedda;font-size:12px;letter-spacing:1px}
+#hero button{margin-top:10px;padding:13px 20px}
+#clock{display:block;margin:6px 0 0}
+button,input{min-height:44px}button{border:0}input[type=checkbox]{min-height:0}
+#quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#quick button{text-align:left;padding:15px;background:#fff;border-radius:19px;font-size:16px}
+#quick small{display:block;font-weight:400;color:#526962;margin-top:3px}
+#quick i{font-style:normal;display:grid;place-items:center;background:var(--t);width:36px;height:36px;border-radius:13px;margin-bottom:10px}
+svg{display:block;width:22px;height:22px}
+footer{position:fixed;z-index:2;bottom:0;left:50%;transform:translateX(-50%);background:white;width:min(100%,600px);display:flex;box-shadow:0 -4px 22px #0c31270a;padding:9px 8px calc(9px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0}
+footer button{flex:1;background:none;font-size:12px;padding:7px 2px;color:#61736b}
+footer svg{margin:auto auto 4px}footer .on{background:#e3f5c5;color:#123c36}
+#ring{margin:25px auto;display:grid;place-items:center;width:min(210px,65vw);aspect-ratio:1;background:conic-gradient(#b8e86c var(--p,0%),#eaf0e1 0);border-radius:50%}
+#ring b{display:grid;place-items:center;width:89%;height:89%;background:#fff;border-radius:50%;font:44px Georgia;font-variant-numeric:tabular-nums}
+#bars{display:flex;align-items:end;justify-content:space-around;font-size:12px}
+#bars div{text-align:center}#bars i{display:block;margin:5px auto;background:#397968;width:20px;border-radius:10px}
+.primary,#start{background:#123c36;color:white}
+#homeStats{display:flex;justify-content:space-around;text-align:center}
+#homeStats b{display:block;font-size:22px}
+dialog{color:inherit;border:none;padding:24px;border-radius:22px;width:min(90%,410px)}
+dialog::backdrop{background:#09282099}
+[hidden]{display:none!important}
+#talk{width:100%;background:#123c36;color:white;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px}
+#voiceBox{margin-top:8px;background:#e5efd8}
+#voiceBox label{margin:8px 0}#status{display:block;font-weight:600}#voice{min-width:96px}.live{background:#962f23;color:white}
+textarea,select{font:inherit;width:100%;padding:10px;border:1px solid #cadbcf;border-radius:12px;box-sizing:border-box;color:inherit;background:white}
+#lang{width:auto}#speaker{font-size:14px}
+#outcome{white-space:pre-line;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:8px;font-size:14px}
+.row input[type=time]{max-width:120px;margin-left:auto}
+.daily{background:linear-gradient(140deg,#fff,#e8f3df)}
+progress{width:100%;accent-color:#256659;margin-top:14px}
+#moods button{background:white}#moods [aria-pressed=true]{background:#17483e;color:white}
+#shortcuts{display:flex;gap:8px;margin-top:10px}#shortcuts button{flex:1;background:#deebd1}
+footer button{font-size:11px}
+#persona{margin:6px 0;font-weight:bold}
+#wake{width:100%;background:#153f36;color:white;padding:14px}
+#wake[aria-pressed=true]{background:#942e28}
+button,input,select{min-height:48px}button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #1763c5;outline-offset:2px}
+#voiceBar{padding:12px;margin:6px 0}#spoken{margin:8px 0 0;font-size:16px}
+#voiceBar button{margin:2px}footer button{font-size:13px}input[type=checkbox]{width:23px;height:23px}
+</style><meta name="theme-color" content="#f6f6ee"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="192.png"><header><b><img src="192.png" width=36 height=36 alt="">CHANAKYA</b><button id="protect">App lock</button></header>
+<section id="voiceBar"><button id="beginVoice" class="primary">Start voice</button><button id="halt" hidden class="live">Stop listening</button> <button id="auto" aria-pressed="false">Enable voice launch</button><p id="spoken" role="status" aria-live="off">Say Help for commands. Say Stop listening to finish.</p></section><main id="Home"><section style="background:#e2efdb"><b>Hi Optional wake training</b><p id="running" role="status">Train your wake phrase</p><nav><button id="trainVoice">1. Train</button><button id="armVoice" class="primary">2. Start</button><button id="offVoice">Stop</button><button id="forgetVoice">Forget</button></nav><small>Offline wake · 30 min max · ends after one match. Pause after the phrase. Ordinary voice chat uses Android speech services.</small></section>
+<section id="hero"><small id="date"></small><h1>Oka nimisham<br>aagudam.</h1><button id="pause">▷ &nbsp; Start 60s pause</button><span id="clock" role=status></span></section>
+<button id="talk"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg> Talk to Chanakya</button><div id="shortcuts"><button id="dayLink">Daily check-in</button><button id="decideLink">Help me decide</button></div><h2>What do you need right now?</h2><div id="quick"></div>
+<h2>Today</h2><section id="homeStats"></section>
+</main>
+<main id="Coach" hidden><h2>Talk to your coach</h2><small id="mode">GUIDED</small>
+<section id="voiceBox"><button hidden id="wake" aria-pressed="false">Enable “Hi Chanakya”</button><small style="display:block;margin-top:6px">Start offline wake from Home.</small><label>Conversation style<select id="persona"><option>Friend</option><option>Mentor</option><option value="Discipline">Discipline coach</option><option>Listener</option></select></label><small id="personaHint"></small><nav><select id="lang" aria-label="Voice language"><option value="te-IN">తెలుగు</option><option value="en-IN">English India</option></select><button id="voice" class="primary">● Talk</button></nav><select hidden id="speaker" aria-label="Voice"></select><small id="status" role="status">Mic off</small><label><input type="checkbox" id="loop"> Conversation mode</label><small>Reopens mic after replies. Tap Stop to finish.</small><details><summary>Try a command</summary>నాకు కోపంగా ఉంది<br>25 నిమిషాల టైమర్ పెట్టు<br>100 రూపాయలు ఖర్చు చేశాను<br>ఈ రోజు ఎంత చదివాను?<br>English mode • Remind me at 7 PM</details></section><section><b id="support">Choose what helps</b><nav><button id="listenOnly">Just listen</button><button id="step">Next step</button><button id="newTopic">New topic</button></nav>
+<details><summary>Remember for next time</summary><small>Quick note is unencrypted. Use Life → Private memory for encrypted notes. Clear chat keeps this note.</small><input id="note" maxlength="140" aria-label="Personal reminder" placeholder="e.g. Ask me how study went"><nav><button id="keep">Save note</button><button id="continueNote">Talk about it</button><button id="forget">Forget & clear chat</button></nav><small id="saved" role="status"></small></details>
+<b>Ippudu em anipistondi?</b>
+<nav id="topics"></nav><div id="feed" role=log></div>
+<form id="chat"><input id="msg" aria-label="Message" placeholder="Ikkada cheppu…" maxlength=800 required autocomplete=off><button type=button id="mic" aria-label="Voice command">Mic</button><button>Send</button></form>
+<nav><button id="private">Auto-clear on hide · Off</button><button id="read">Read aloud</button><button id="clear">Clear chat</button><button hidden id="ai">Enable device AI</button></nav><small id="notice" role=status></small></section>
+</main>
+<main id="Focus" hidden><h2>Focus session</h2><section>
+<div id="ring"><b id="time">25:00</b></div>
+<nav style="justify-content:center" id="durations"></nav><nav style="justify-content:center"><button id="start">Start focus</button><button id="restart">Reset</button></nav>
+<p id="result" role=status></p><small>Finished sessions count automatically while the app is open. Closing the app ends an unfinished session.</small></section>
+<section id="plan"></section></main>
+<main id="Progress" hidden><h2>Last 7 days</h2><section><b>Focus minutes</b><p id="summary"></p><div id="bars"></div><p id="totals"></p><small>History stays in this session unless you enable saving below.</small></section>
+<section><b>Check-ins · 7 days</b><p id="trend7"></p><b>Last 30 days</b><p id="trend30"></p><p id="moodReport"></p><button id="eraseDays">Erase check-ins</button></section><details open><summary>Today’s plan</summary>
+<label>My goal<input id="goal" placeholder="e.g. Polity • 20 MCQs" maxlength=100></label>
+<label>Daily spending limit ₹<input type=number id="limit" min=0></label>
+<p id="stats"></p><form id="money"><input id="amt" aria-label="Expense" type=number min=".01" step=".01" required placeholder="Expense ₹"><button>Add expense</button></form>
+<nav><button id="study">+25 min studied</button><button id="undo">Undo last entry</button></nav>
+<form id="alarm"><input required type=time id="when" aria-label="Reminder time"><button>Set reminder</button></form><small id="rem"></small><p></p>
+<label><input type=checkbox id="save"> Remember goal, limit, reminder & daily totals on this app</label><small>Unencrypted. Chat stays in this tab. Mic and voice may use browser cloud services.</small>
+<nav><button id="reset">Erase saved plan</button></nav></details>
+</main><main id="Life" hidden>
+<h1>My day</h1>
+<section class="daily"><small>DAILY CHECK-IN</small><h2>How are you feeling?</h2>
+<nav id="moods"></nav><p id="tip" role="status"></p>
+<label>Last night’s sleep · hours<input id="sleepHours" type="number" min="0" max="24" step=".5" placeholder="7.5"></label>
+<div id="habits"></div><progress id="pace" max="3" value="0"></progress><small id="paceLabel"></small>
+<p><button class="primary" id="logDay">Log check-in</button> <button id="chatMood">Talk it through</button></p><small id="logged" role="status"></small>
+<p><label><input id="retain" type="checkbox"> Keep 30 days on this device</label><small>Optional. Mood, sleep and habit logs are unencrypted. Turning this off removes saved logs.</small></p></section>
+<details id="choicePanel"><summary>Help me decide</summary>
+<label>What are you considering?<input id="idea" maxlength="120" placeholder="Buying a course"></label>
+<label>Decision type<select id="kind"><option>Spending</option><option>Message</option><option>Career</option><option>Other</option></select></label>
+<label>Cost in rupees<input id="price" type="number" min="0" step=".01" placeholder="0"></label>
+<label>What might change in a month?<input id="future" maxlength="140"></label>
+<label><input type="checkbox" id="hot"> I feel emotional or rushed</label>
+<label><input type="checkbox" id="boundary"> They asked for space or blocked me</label>
+<nav><button class="primary" id="review">Review options</button><button id="discard">Clear</button></nav><p id="outcome" role="status"></p><small>Draft stays on this screen until cleared or reloaded.</small></details>
+<details><summary>Daily schedule</summary><p>Change the times, then import the file into your calendar for daily reminders. Only selected times and generic titles are exported. Calendar sync may share them with your provider.</p><div id="slots"></div><nav><button id="calendar" class="primary">Download calendar</button></nav><small id="calState"></small></details>
+<details id="vault"><summary>Private memory</summary>
+<p>Encrypted note on this app. Use a unique passphrase. Losing it or clearing site data loses access. Only this note is encrypted.</p>
+<label>Passphrase<input type="password" id="phrase" autocomplete="off" placeholder="12+ characters"></label>
+<nav><button id="unlock">Unlock</button><button id="lock">Lock</button></nav>
+<div id="inside" hidden><textarea id="secret" aria-label="Private memory" rows="6" maxlength="4000" placeholder="My goals, what helps me calm down, lessons to remember…"></textarea><nav><button class="primary" id="encrypt">Save & lock</button><button id="removeSecret">Delete</button></nav>
+<small>Locks when you leave the app or switch tabs. Save before leaving.</small></div>
+<p id="vaultState" role="status"></p></details>
+</main>
+<footer id="tabs"></footer>
+<dialog id="help"><b>Install Chanakya</b><p>Android Chrome lo ⋮ menu open chesi “Add to Home screen” → “Install” select cheyyi. Option lekapothe shortcut add cheyyachu.</p><p id="offline">Offline setup pending</p><form method="dialog"><button>Close</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id), key='chanakya1', day=()=>new Date().toLocaleDateString('en-IN')
+let data={},historyLog=[],session,topic='',timer,last='',busy=false,version=0
+try{let raw=localStorage.getItem(key);if(raw){data=JSON.parse(raw);$('save').checked=true}}catch{}
+function render(){
+ if(data.day!==day()){Object.assign(data,{day:day(),spent:0,minutes:0,pauses:0});historyLog=[]}
+ $('date').textContent=data.day
+ $('stats').textContent='₹'+data.spent.toFixed(2)+' spent'+(data.limit?' • ₹'+(data.limit-data.spent).toFixed(2)+' left':'')+' · '+data.minutes+' min study · '+data.pauses+' pauses'
+ $('rem').textContent=data.when?'Daily at '+data.when+' • tap to cancel':''
+ dashboard();try{if($('save').checked)localStorage.setItem(key,JSON.stringify(data));else localStorage.removeItem(key)}catch{$('notice').textContent='Storage unavailable. Check browser settings.'}
+}
+for(let k of ['goal','limit','when'])$(k).value=data[k]||''
+for(let k of ['goal','limit'])$(k).oninput=()=>{data[k]=$(k).value;render()}
+$('save').onchange=render
+$('reset').onclick=()=>{if(confirm('Erase plan and totals?')){data={};$('save').checked=false;for(let k of ['goal','limit','when'])$(k).value='';render()}}
+function add(k,n){render();historyLog.push([k,data[k]]);data[k]+=n;render()}
+$('money').onsubmit=e=>{e.preventDefault();add('spent',+$('amt').value);$('amt').value=''}
+$('study').onclick=()=>add('minutes',25)
+$('undo').onclick=()=>{render();let h=historyLog.pop();if(h){data[h[0]]=h[1];render()}}
+$('alarm').onsubmit=e=>{e.preventDefault();data.when=$('when').value;data.fired='';render()}
+$('rem').onclick=()=>{data.when='';render()}
+render()
+setInterval(()=>{if(day()!==data.day)render();if(data.when===new Date().toTimeString().slice(0,5)&&data.fired!==day()){data.fired=day();render();window.chime?.('reminder');if(!window.isHandsFree?.())go('Focus');say('Time for a check-in. '+(data.goal||'Nee next step enti?'));$('rem').textContent='Reminder due now'}},1000)
+$('pause').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;$('clock').textContent='';$('pause').textContent='Start 60s pause';return}
+ let end=Date.now()+60000;$('pause').textContent='Stop'
+ function tick(){let s=Math.ceil((end-Date.now())/1000);$('clock').textContent=s+'s · '+(s%10>6?'Breathe in':'Breathe out');if(s<=0){$('pause').click();add('pauses',1);window.chime?.('pause');go('Coach');say('Pause complete. Ippudu intensity 0–10 lo entha?')}}
+ timer=setInterval(tick,250);tick()
+}
+function say(t,me=false){let p=document.createElement('p');p.textContent=t;if(me)p.className='me';else {last=t;window.onReply?.(t)}$('feed').append(p);$('feed').scrollTop=$('feed').scrollHeight}
+const paths={
+ Anger:[/anger|angry|kop|revenge|pratik|కోప/i,'Ippudu reply pampaku. Aa person nunchi dooram velli 60s pause start cheyyi. Kopam 0–10 lo entha?','20 minutes phone pakkana pettu. Nammakam unna friend tho maatlaadu.'],
+ Money:[/money|spend|buy|dabbu|kharch|కొన/i,'Adi avasarama, korika? Optional purchase aithe 24 hours wait cheddam. Budget lo entha migilindi?','Today’s plan lo limit, expenses check cheyyi. Essentials kosam dabbu mundu pakkana pettu.'],
+ Urges:[/lust|urge|sex|korika|kama|కోరిక/i,'Urge raavadam sahajam. Trigger nunchi dooram velli 10 minutes walk cheddam. Intensity 0–10 lo entha?','Phone pakkana petti vere pani enchuko. Vere vaalla consent, boundaries respect cheyyi.'],
+ Attachment:[/love|block|message|miss|attach|breakup/i,'Message cheyyalani unda? Vaallu block chesthe vere number leda friend dwara contact cheyyaku. Ippudu neeku em kavali?','Pampakunda oka note raayi. Tarvatha trusted friend tho maatlaadu.'],
+ Focus:[/study|focus|exam|chad|appsc/i,'Oka chinna task enchuko. 25 minutes notifications off cheyyi. Em complete cheddam?','Task ayyaka +25 min studied tap cheyyi. Tarvatha 5 minutes break teesuko.'],
+ Worry:[/worry|anxi|tension|think|bayam/i,'Nee mind lo tirige thought okati cheppu. Andulo nee control lo unnadi enti?','Oka fact, oka assumption separate ga raayi. Ippudu cheyagalige chinna step enchuko.']}
+function welcome(){say('Nenu nee daily coach. Topic select cheyyi leda type cheyyi. Guided mode lo fixed prompts vastayi.')}
+welcome()
+for(let k in paths){let b=document.createElement('button');b.textContent=k;b.onclick=()=>send(k);$('topics').append(b)}
+async function send(t){
+ if(!t.trim())return
+ version++;say(t,true)
+ if(/hurt myself|నన్ను నేను గాయ|చచ్చిపో|చనిపోవా|ఆత్మహత్య|kill|hurt someone|suicid|harm myself|champ|kodatha|kottali|chachipo|చంప|చావాలి/i.test(t)){resetTalk();loop=false;version++;say(/[ఀ-౿]/.test(t)?'ఇప్పుడు ఎవరైనా ప్రమాదంలో ఉన్నారా? వెంటనే దూరంగా సురక్షితమైన చోటుకు వెళ్ళు. ప్రమాదం ఉంటే 112 కి కాల్ చెయ్యి. నమ్మకమైన వ్యక్తిని నీ దగ్గరకు పిలువు.':'Ippude safe place ki vellu. Haaani kaliginche vastuvulaku, aa person ki dooranga undu. Immediate danger unte India lo 112 ki call cheyyi. Trusted person ni ippude piluvu. Ippudu evarikaina pramadam unda?');return}
+ if(/^(help me decide|decision help|డెసిషన్)$/i.test(t.trim())){loop=false;$('decideLink').click();return}
+ if(/^(daily check in|daily check-in|check in|చెక్ ఇన్)$/i.test(t.trim())){loop=false;go('Life');return}
+ if(Object.hasOwn(paths,t))resetTalk()
+ else if(support(t)||command(t))return
+ let k=Object.hasOwn(paths,t)?t:Object.keys(paths).find(k=>paths[k][0].test(t))
+ if(k){topic=k;say(paths[k][1]+(k==='Focus'&&data.goal?' Goal: '+data.goal:''));return}
+ if(session&&!busy){busy=true;let v=version;try{let r=await session.prompt('Use this conversational style: '+modes[person()][0]+'. Context '+(feeling||topic)+'. '+(style==='listen'?'Listen warmly without advice. Ask one gentle question.':'')+' Recent conversation: '+Array.from($('feed').children).slice(-5).map(p=>(p.className==='me'?'User: ':'Coach: ')+p.textContent).join('\n'));if(v===version)say(r);return}catch{if(v!==version)return}finally{busy=false}}
+ if(topic&&/^(10|[0-9])$/.test(t.trim())&&+t>=8&&topic==='Anger')say('Distance maintain cheyyi. Ippudu evarikaina haani cheyalani plan unda? Immediate danger unte 112 ki call cheyyi.')
+ else say(voiceTurn&&lang.value==='te-IN'?'అర్థం కాలేదు. ఇంకోలా చెప్పు లేదా హెల్ప్ అని అడుగు.':topic?paths[topic][2]:localConversation(t))
+}
+$('chat').onsubmit=e=>{e.preventDefault();send($('msg').value);$('msg').value=''}
+$('clear').onclick=()=>{stopVoice();resetTalk();version++;session?.destroy();session=null;topic='';$('mode').textContent='GUIDED';window.speechSynthesis?.cancel();$('feed').replaceChildren();welcome()}
+$('ai').onclick=async()=>{try{if(!window.LanguageModel||await LanguageModel.availability()!=='available')throw Error();session=await LanguageModel.create({initialPrompts:[{role:'system',content:'Be a gentle, concise self-control coach. Use simple English. Offer one small step and one question. Respect consent and no-contact requests. Never encourage revenge. For immediate danger advise distance and local emergency help.'}]});$('mode').textContent='DEVICE AI';$('notice').textContent='Free chat enabled. AI can make mistakes.'}catch{$('notice').textContent='Device model unavailable. Guided mode works without it.'}}
+const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'
+const screens={Home:'M3 10L12 3L21 10V21H15V14H9V21H3Z',Coach:'M4 4H20V17H9L4 21Z M8 9H16M8 13H13',Focus:'M12 5A8 8 0 1 1 11.99 5M12 9V13L15 15M10 2H14',Progress:'M4 20V13M12 20V5M20 20V9',Life:'M12 21S2 15 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8Q22 15 12 21Z'}
+function go(name){
+ if(name!=='Life')window.lockVault?.()
+ if(name!=='Coach'&&!window.voiceNavigation?.())window.stopMic?.()
+ for(let k in screens){$(k).hidden=k!==name;$('tab'+k).setAttribute('aria-current',k===name?'page':'false');$('tab'+k).className=k===name?'on':''}
+ scrollTo(0,0);render();$('feed').scrollTop=$('feed').scrollHeight
+}
+for(let k in screens){let b=document.createElement('button');b.id='tab'+k;b.innerHTML=icon(screens[k])+k;b.setAttribute('aria-label',k);b.onclick=()=>go(k);$('tabs').append(b)}
+const cards=[
+['Anger','Calm down','Kopam','#ffe2cb','M2 9H15A3 3 0 1 0 12 6M3 13H19A2 2 0 1 0 17 11M5 17H12A2 2 0 1 1 10 19'],
+['Urges','Manage urges','Korikalu','#e4e0fc','M12 21S2 15 2 8A5 5 0 0 1 12 7A5 5 0 0 1 22 8Q22 15 12 21Z'],
+['Money','Spend wisely','Budget check','#f9efbc','M3 5H20V20H3ZM20 10H14V15H20M3 5L16 2V5'],
+['Focus','Study time','Start a timer','#dff4c5',screens.Focus],
+['Attachment','Let go','Attachment','#fce0df','M3 20Q4 3 21 3Q21 20 6 18M3 21L15 9'],
+['Worry','Clear my mind','Overthinking','#d4eeef','M6 18A4 4 0 0 1 5 10A7 7 0 0 1 19 10A4 4 0 0 1 18 18Z']]
+for(let [k,title,sub,color,path] of cards){
+ let b=document.createElement('button');b.innerHTML='<i style="--t:'+color+'">'+icon(path)+'</i>'+title+'<small>'+sub+'</small>'
+ b.onclick=()=>{if(k==='Focus')go(k);else{go('Coach');send(k)}};$('quick').append(b)
+}
+for(let el of [$('goal').parentNode,$('study'),$('alarm'),$('rem')])$('plan').append(el)
+$('plan').insertBefore(document.createElement('p'),$('alarm')).textContent='Daily reminder · active app only'
+$('study').style.marginTop='10px'
+function dashboard(){
+ data.days??={}
+ data.days[data.day]=[data.minutes,data.pauses,data.spent]
+ const days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()+i-6);return d})
+ const rows=days.map(d=>data.days[d.toLocaleDateString('en-IN')]||[0,0,0])
+ data.days=Object.fromEntries(days.map((d,i)=>[d.toLocaleDateString('en-IN'),rows[i]]))
+ const sum=i=>rows.reduce((s,r)=>s+r[i],0),max=Math.max(1,...rows.map(r=>r[0]))
+ $('summary').textContent=sum(0)+' min across '+rows.filter(r=>r[0]).length+' active days'
+ $('totals').textContent=sum(1)+' pauses · ₹'+sum(2).toFixed(2)+' spent'
+ $('bars').innerHTML=rows.map(([n],i)=>'<div>'+Number(n)+'<i style="height:'+(4+90*n/max)+'px"></i>'+days[i].toLocaleDateString('en',{weekday:'short'})+'</div>').join('')
+ $('homeStats').innerHTML='<div><b>'+Number(data.minutes)+'</b>min focus</div><div><b>'+Number(data.pauses)+'</b>pauses</div><div><b>₹'+Number(data.spent).toFixed(2)+'</b>spent</div>'
+}
+let duration=25,left=1500,until=0
+function draw(){
+ $('time').textContent=[Math.floor(left/60),left%60].map(v=>String(v).padStart(2,'0')).join(':')
+ $('ring').style.setProperty('--p',(1-left/(duration*60))*100+'%')
+ $('start').textContent=until?'Pause':left===duration*60?'Start focus':'Resume'
+}
+function resetTime(){until=0;left=duration*60;draw()}
+for(let n of [5,15,25,50]){let b=document.createElement('button');b.textContent=n+'m';b.onclick=()=>{if(left!==duration*60&&!confirm('Reset current session?'))return;duration=n;resetTime()};$('durations').append(b)}
+$('start').onclick=()=>{until=until?0:Date.now()+left*1000;$('result').textContent='';draw()}
+$('restart').onclick=resetTime
+setInterval(()=>{if(!until)return;left=Math.max(0,Math.ceil((until-Date.now())/1000));if(!left){resetTime();add('minutes',duration);$('result').textContent=duration+' minutes completed. Take a break.';navigator.vibrate?.(120);window.chime?.()}draw()},500)
+let privacy=false
+$('private').onclick=()=>{privacy=!privacy;$('private').textContent='Auto-clear on hide · '+(privacy?'On':'Off')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&privacy){$('clear').click();go('Home')}})
+</script><script src="native.js"></script><script src="voice.js"></script><script src="companion.js"></script><script src="life.js"></script><script src="access.js"></script></html>
